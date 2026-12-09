@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Rate Geometry</title>
+<meta name="description" content="An animated geometric explainer of why a population's growth rate fluctuates. A two-stage population's structure is drawn as an arrow beside the stable structure of each year's vital rates; the gap between them drives the transient part of growth. Below, a running bar chart splits each year's growth rate into a vital-rate part and a transient part. Dark navy, purple and green, like a comic science poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, scanned from a poster QR on a phone
+   IDEA a comic panel from the poster, now moving: structure arrows in a 2-D space
+   PICTURE structure arrow vs stable-structure arrow of this year's rates, green wedge = legacy; running decomposition bars
+   COLOUR navy ground, purple = vital rates, green = transient, sky blue = growth rate, ochre accent
+   TYPE Bangers display + Inter text
+   LAYOUT laptop: picture left, decomposition right; phone: title, picture, bars, controls */
+:root{color-scheme:dark;--bg:#161B33;--ink:#F3F1FA;--mute:#B9B4D6;--pur:#9A87DA;--purd:#7A68B3;--grn:#2BAE7E;--sky:#8CC0F0;--och:#F0C84F;--panel:#1E2545;--line:#3A4170}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:400 clamp(38px,6vw,64px)/1.0 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0 0 8px;color:#fff;text-shadow:4px 4px 0 var(--purd)}
+.lead{margin:0;max-width:62ch;color:var(--mute)}
+.lead b.p{color:var(--pur)}.lead b.g{color:var(--grn)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:3px solid #0d1026;border-radius:4px;box-shadow:5px 5px 0 #0d1026;padding:14px}
+.card h2{font:400 22px/1.1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0 0 6px;color:var(--och)}
+.fig{position:relative;min-height:330px;aspect-ratio:1/1;max-height:520px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ts{position:relative;height:230px}
+.ts>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border:2px solid #0d1026;display:inline-block}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button{font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;background:var(--och);color:#14131c;border:3px solid #0d1026;box-shadow:3px 3px 0 #0d1026;padding:10px 16px;min-height:44px;cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0d1026}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.yr{font-size:14px;color:var(--mute)}
+.yr b{color:var(--ink)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:16px}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+.notes p b{color:var(--ink)}
+.soon{margin-top:16px;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <h1>Why does the growth rate wobble?</h1>
+  <p class="lead">Each year, a population’s growth rate comes from two places: <b class="p">this year’s vital rates</b>, and <b class="g">how far the population structure sits from the stable structure</b> those rates would produce. The second part is the legacy of past years, and its share of the variance is the transient contribution.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>The structure, as an arrow</h2>
+      <div class="fig" id="fig"></div>
+      <div class="key">
+        <span><span class="sw" style="background:var(--sky)"></span>current population structure</span>
+        <span><span class="sw" style="background:var(--pur)"></span>stable structure for this year’s rates</span>
+        <span><span class="sw" style="background:var(--grn)"></span>the gap: legacy of the past</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Each year’s growth rate, split in two</h2>
+      <div class="ts" id="ts"></div>
+      <div class="key">
+        <span><span class="sw" style="background:var(--purd)"></span>from this year’s vital rates</span>
+        <span><span class="sw" style="background:var(--grn)"></span>transient (from structure)</span>
+        <span><span class="sw" style="background:var(--sky);height:4px;border:0"></span>log growth rate, relative to average</span>
+      </div>
+      <div class="ctl">
+        <button id="play" type="button">Pause</button>
+        <button id="step" type="button">Next year</button>
+        <span class="yr" id="yr">Year <b>0</b></span>
+      </div>
+      <div class="notes">
+        <p><b>Arrows apart:</b> after a bad year, the structure is knocked away from the stable one, so the growth rate differs from what this year’s rates alone predict.</p>
+        <p><b>Arrows together:</b> the structure has settled, and the growth rate is set by this year’s vital rates alone.</p>
+      </div>
+    </div>
+  </div>
+  <p class="soon">Preview: a simple two-stage example (juveniles and adults) in a randomly good or bad environment. A fuller interactive version is on its way.</p>
+</div>
+
+<script>
+{
+const M=[{name:'good year',A:[[0.0,1.9],[0.45,0.80]],p:0.72},{name:'bad year',A:[[0.0,0.35],[0.20,0.55]],p:0.28}];
+const dom=A=>{const a=A[0][0],b=A[0][1],c=A[1][0],d=A[1][1];const tr=a+d,det=a*d-b*c;const l=(tr+Math.sqrt(tr*tr-4*det))/2;let x=b,y=l-a;const s=x+y;return{l,w:[x/s,y/s]};};
+M.forEach(m=>{const r=dom(m.A);m.l=r.l;m.w=r.w;});
+const meanLog=M.reduce((s,m)=>s+m.p*Math.log(m.l),0);
+let seed=20261209;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let p=M[0].w.slice(),env=0,year=0,hist=[];
+const ang=v=>Math.atan2(v[1],v[0]);
+let cur={a:ang(p),w:ang(M[0].w)},from={...cur},to={...cur},t0=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function advance(){
+  env=rnd()<M[0].p?0:1;const A=M[env].A;
+  const n=[A[0][0]*p[0]+A[0][1]*p[1],A[1][0]*p[0]+A[1][1]*p[1]];
+  const lam=n[0]+n[1];
+  const imm=Math.log(M[env].l)-meanLog, tr=Math.log(lam)-Math.log(M[env].l);
+  from={a:ang(p),w:cur.w};
+  hist.push({imm,tr,env});if(hist.length>24)hist.shift();
+  p=[n[0]/lam,n[1]/lam];year++;
+  to={a:from.a,w:ang(M[env].w)};
+  // first show this year's stable direction, then the structure moving toward it
+  t0=performance.now();
+  stage={from,to,next:ang(p)};
+  document.querySelector('#yr').innerHTML='Year <b>'+year+'</b> · '+M[env].name;
+  drawTS();
+}
+let stage=null;
+const fig=document.querySelector('#fig'),ts=document.querySelector('#ts');
+const arrow=(x0,y0,x1,y1,c,w,dash)=>`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash?'stroke-dasharray="10 8"':''} marker-end="url(#h${c.slice(1)})"/>`;
+const mk=c=>`<marker id="h${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10Z" fill="${c}"/></marker>`;
+function drawFig(){
+  const W=fig.clientWidth,H=fig.clientHeight,m=46,ox=m,oy=H-m,R=Math.min(W,H)-m-28;
+  const P=a=>[ox+R*Math.cos(a),oy-R*Math.sin(a)];
+  const [sx,sy]=P(cur.a),[wx,wy]=P(cur.w);
+  const a1=Math.min(cur.a,cur.w),a2=Math.max(cur.a,cur.w),rr=R*0.55;
+  const q1=[ox+rr*Math.cos(a1),oy-rr*Math.sin(a1)],q2=[ox+rr*Math.cos(a2),oy-rr*Math.sin(a2)];
+  const gap=Math.abs(cur.a-cur.w)*180/Math.PI;
+  const mid=(a1+a2)/2,lx=ox+(rr+14)*Math.cos(mid),ly=oy-(rr+14)*Math.sin(mid);
+  fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs>${mk('#8CC0F0')}${mk('#9A87DA')}</defs>
+  <path d="M${ox},${oy-R} A${R},${R} 0 0 1 ${ox+R},${oy}" fill="none" stroke="#3A4170" stroke-width="2" stroke-dasharray="3 6"/>
+  <line x1="${ox}" y1="${oy}" x2="${W-14}" y2="${oy}" stroke="#B9B4D6" stroke-width="2"/>
+  <line x1="${ox}" y1="${oy}" x2="${ox}" y2="14" stroke="#B9B4D6" stroke-width="2"/>
+  <text x="${W-14}" y="${oy+26}" text-anchor="end" fill="#B9B4D6" font-size="14">more juveniles →</text>
+  <text transform="translate(${ox-18},${16}) rotate(90)" fill="#B9B4D6" font-size="14">more adults →</text>
+  ${gap>0.3?`<path d="M${ox},${oy}L${q1[0]},${q1[1]}A${rr},${rr} 0 0 0 ${q2[0]},${q2[1]}Z" fill="#2BAE7E" fill-opacity=".55" stroke="#2BAE7E" stroke-width="2"/>`:''}
+  ${arrow(ox,oy,wx,wy,'#9A87DA',5,true)}
+  ${arrow(ox,oy,sx,sy,'#8CC0F0',7,false)}
+  <circle cx="${ox}" cy="${oy}" r="6" fill="#F0C84F" stroke="#0d1026" stroke-width="2"/>
+  ${gap>4?`<text x="${lx}" y="${ly}" fill="#7FE3B6" font-size="15" font-weight="700" ${mid>0.8?'text-anchor="start"':''}>gap ${gap.toFixed(0)}°</text>`:''}
+  </svg>`;
+}
+function drawTS(){
+  const W=ts.clientWidth,H=ts.clientHeight,ml=8,mr=8,mt=10,mb=22,n=24,bw=(W-ml-mr)/n,base=mt+(H-mt-mb)/2;
+  const mx=1.0,sc=(H-mt-mb)/2/mx,cl=v=>Math.max(-mx,Math.min(mx,v));
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${ml}" y1="${base}" x2="${W-mr}" y2="${base}" stroke="#B9B4D6" stroke-dasharray="5 4"/>`;
+  const pts=[];
+  hist.forEach((h,i)=>{const x=ml+i*bw;const half=Math.max(3,bw*0.32);
+    const b=(v,c,dx)=>{const y=cl(v)*sc;s+=`<rect x="${x+bw/2+dx}" y="${y>0?base-y:base}" width="${half}" height="${Math.abs(y)}" fill="${c}" stroke="#0d1026" stroke-width="1.5"/>`;};
+    b(h.imm,'#7A68B3',-half);b(h.tr,'#2BAE7E',0);
+    pts.push([x+bw/2,base-cl(h.imm+h.tr)*sc]);
+    if(h.env)s+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" fill="#F0C84F" font-size="12">bad</text>`;});
+  if(pts.length>1)s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#8CC0F0" stroke-width="3" stroke-linejoin="round"/>`;
+  pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#8CC0F0" stroke="#0d1026" stroke-width="1.5"/>`);
+  ts.innerHTML=s+'</svg>';
+}
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function frame(now){
+  if(stage){const e=(now-t0)/(reduce?1:1100);
+    if(e<0.4){cur.w=stage.from.w+(stage.to.w-stage.from.w)*ease(Math.min(1,e/0.4));cur.a=stage.from.a;}
+    else{cur.w=stage.to.w;cur.a=stage.from.a+(stage.next-stage.from.a)*ease(Math.min(1,(e-0.4)/0.6));}
+    if(e>=1){cur={a:stage.next,w:stage.to.w};stage=null;}}
+  drawFig();requestAnimationFrame(frame);
+}
+let playing=true,timer=setInterval(()=>{if(playing)advance();},1700);
+document.querySelector('#play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';};
+document.querySelector('#step').onclick=()=>{playing=false;document.querySelector('#play').textContent='Play';advance();};
+const ro=new ResizeObserver(()=>{drawFig();drawTS();});ro.observe(fig);ro.observe(ts);
+for(let i=0;i<14;i++)advance();stage=null;cur={a:ang(p),w:ang(M[env].w)};
+requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
