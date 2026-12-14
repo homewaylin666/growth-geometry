@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is an MPM</title>
+<meta name="description" content="A short illustrated introduction to a two-stage matrix population model: sort individuals into juveniles and adults, draw the yearly life cycle, write its numbers as a matrix, and step the population forward one year at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#161B33;--panel:#1E2545;--edge:#0d1026;--ink:#F3F1FA;--mute:#B9B4D6;--faint:#3A4170;--pur:#9A87DA;--purd:#7A68B3;--grn:#2BAE7E;--grnl:#7FE3B6;--sky:#8CC0F0;--och:#F0C84F}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{max-width:1100px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+a.back{color:var(--och);font-weight:600;text-decoration:none}
+a.back:hover{text-decoration:underline}
+h1{font:400 clamp(34px,5.2vw,58px)/1.02 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:10px 0 10px;color:#fff;text-shadow:4px 4px 0 var(--purd)}
+.lead{margin:0;max-width:64ch;color:var(--mute)}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:22px}
+@media(min-width:860px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);padding:16px}
+.card h2{font:400 23px/1.1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0 0 6px;color:var(--och)}
+.card p{margin:6px 0 0;color:var(--mute)}
+.card p b{color:var(--ink)}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stage{background:#141a36;border:2px solid var(--faint);padding:12px;text-align:center}
+.stage .em{font-size:40px;line-height:1.1}
+.stage .em .big{font-size:52px}
+.stage b{display:block;margin-top:4px}
+.stage span{font-size:14px;color:var(--mute)}
+.cyc{position:relative;aspect-ratio:16/10;margin-top:6px}
+.cyc svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,system-ui,sans-serif}
+.matrix{display:grid;grid-template-columns:auto auto auto;gap:6px;margin-top:12px;align-items:center;justify-content:start;font-variant-numeric:tabular-nums}
+.matrix .h{font-size:13px;color:var(--mute);text-align:center}
+.matrix .r{font-size:13px;color:var(--mute);text-align:right;padding-right:4px}
+.matrix .c{border:2px solid var(--edge);padding:8px 10px;text-align:center;font-weight:700;min-width:7.5em}
+.matrix .c small{display:block;font-weight:400;font-size:12px;color:#14131c}
+.c.s{background:#C4EAD1;color:#14131c}.c.f{background:var(--och);color:#14131c}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:12px}
+.bars{display:flex;gap:14px;align-items:flex-end;height:150px;border-bottom:2px solid var(--mute);padding:0 6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;max-width:80px;border:2px solid var(--edge);transition:height .5s}
+.bar span{font-size:14px;margin-top:4px;color:var(--mute);white-space:nowrap}
+.bar b{font-variant-numeric:tabular-nums}
+.out{font-size:15px;color:var(--mute);margin-top:8px}
+.out b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-direction:column;gap:8px}
+button{font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;background:var(--och);color:#14131c;border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge);padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+button.alt{background:#2b3160;color:var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="band">
+  <a class="back" href="index.html">← Back to the animation</a>
+  <h1>What is a matrix population model?</h1>
+  <p class="lead">A matrix population model (MPM) divides a population into life stages and records, for one year, how many individuals in each stage survive, move to the next stage, and produce offspring.</p>
+
+  <div class="steps">
+    <div class="card">
+      <h2>1 · Sort individuals into stages</h2>
+      <p>This example uses two stages. Real MPMs often have more, such as seeds, seedlings, and small and large adults.</p>
+      <div class="stages">
+        <div class="stage"><div class="em">🌱 <span>🐟</span></div><b>Juveniles</b><span>seedlings, small fish</span></div>
+        <div class="stage"><div class="em">🌳 <span class="big">🐟</span></div><b>Adults</b><span>trees, big fish</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Draw one year of the life cycle</h2>
+      <p>Each arrow is a <b>vital rate</b>, the chance or number of something happening to an individual in one year. The values are from the ordinary year in the animation.</p>
+      <div class="cyc" id="cyc"></div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Write the arrows as a matrix</h2>
+      <p>Each column is the stage an individual <b>starts in</b>, and each row is the stage it <b>is in</b> next year.</p>
+      <div class="matrix">
+        <div></div><div class="h">from juveniles</div><div class="h">from adults</div>
+        <div class="r">to juveniles</div><div class="c s">0.15<small>stay juvenile</small></div><div class="c f">1.00<small>young per adult</small></div>
+        <div class="r">to adults</div><div class="c s">0.35<small>grow up</small></div><div class="c s">0.75<small>adults survive</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4 · Multiply to get next year</h2>
+      <p>Next year’s juveniles = 0.15 × juveniles + 1.00 × adults.<br>Next year’s adults = 0.35 × juveniles + 0.75 × adults.<br>The <b>growth rate λ</b> is next year’s total divided by this year’s total.</p>
+      <div class="sim">
+        <div>
+          <div class="bars">
+            <div class="bar"><b id="nj"></b><i id="bj" style="background:#2BAE7E"></i><span>🌱 juveniles</span></div>
+            <div class="bar"><b id="na"></b><i id="ba" style="background:#9A87DA"></i><span>🌳 adults</span></div>
+          </div>
+          <div class="out" id="out"></div>
+        </div>
+        <div class="ctl">
+          <button id="next" type="button">Next year</button>
+          <button id="reset" class="alt" type="button">Start again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <h2>5 · Why the growth rate changes</h2>
+      <p>In a variable environment, good and bad years change the numbers in the matrix. This is the <b>immediate</b> effect of the environment on λ. λ also depends on the proportion of juveniles and adults. Press <b>Next year</b> above a few times: λ changes over the first few years and then stays nearly constant, even though the matrix is the same every year. These early changes are <b>transient dynamics</b>, and the proportions the population ends up with form the <b>stable structure</b>. <a class="back" href="index.html">Back to the animation →</a></p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const A=[[0.15,1.00],[0.35,0.75]];
+const START=[10,40];
+let n=START.slice(), t=0, lastLam=null;
+const $=id=>document.getElementById(id);
+function show(){
+  const mx=Math.max(60,n[0],n[1]);
+  $('bj').style.height=(n[0]/mx*100)+'%'; $('ba').style.height=(n[1]/mx*100)+'%';
+  $('nj').textContent=n[0].toFixed(0); $('na').textContent=n[1].toFixed(0);
+  const tot=n[0]+n[1];
+  $('out').innerHTML=`Year <b>${t}</b>: ${n[0].toFixed(0)} juveniles, ${n[1].toFixed(0)} adults, total <b>${tot.toFixed(0)}</b>`+
+    (lastLam==null?'':`. Growth rate λ = <b>${lastLam.toFixed(2)}</b>`)+
+    `. Adults: <b>${Math.round(n[1]/tot*100)}%</b> of the population.`;
+}
+$('next').onclick=()=>{
+  const tot=n[0]+n[1];
+  const m=[A[0][0]*n[0]+A[0][1]*n[1],A[1][0]*n[0]+A[1][1]*n[1]];
+  lastLam=(m[0]+m[1])/tot;
+  n=m;
+  t++; show();
+};
+$('reset').onclick=()=>{n=START.slice();t=0;lastLam=null;show();};
+show();
+
+const cyc=$('cyc');
+function drawCycle(){
+  const W=cyc.clientWidth,H=cyc.clientHeight,r=Math.min(W*0.12,H*0.19);
+  const cy=H*0.56,J=[W*0.27,cy],Ad=[W*0.73,cy],fs=W<420?12:14;
+  const node=(p,emo,lab,col)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}" stroke="#0d1026" stroke-width="3"/><text x="${p[0]}" y="${p[1]+r*0.15}" text-anchor="middle" font-size="${r*0.8}">${emo}</text><text x="${p[0]}" y="${p[1]+r*0.68}" text-anchor="middle" font-size="${fs-1}" font-weight="700" fill="#14131c">${lab}</text>`;
+  const loop=(p,lab,val)=>{const x=p[0],y=p[1]-r*0.92;return `<path d="M${x-r*0.42},${y} C${x-r*1.0},${y-r*1.25} ${x+r*1.0},${y-r*1.25} ${x+r*0.46},${y-2}" fill="none" stroke="#C4EAD1" stroke-width="4" marker-end="url(#ah)"/><text x="${x}" y="${y-r*1.12}" text-anchor="middle" font-size="${fs}" fill="#F3F1FA"><tspan font-weight="700">${val}</tspan> ${lab}</text>`;};
+  let s=`<svg viewBox="0 0 ${W} ${H}" aria-label="Life cycle: juveniles stay or grow up, adults survive and produce young"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#F3F1FA"/></marker></defs>`;
+  const gx1=J[0]+r,gx2=Ad[0]-r;
+  s+=`<path d="M${gx1-4},${cy-r*0.4} Q${W/2},${cy-r*1.05} ${gx2-2},${cy-r*0.42}" fill="none" stroke="#C4EAD1" stroke-width="4" marker-end="url(#ah)"/>`;
+  s+=`<text x="${W/2}" y="${cy-r*0.9}" text-anchor="middle" font-size="${fs}" fill="#F3F1FA"><tspan font-weight="700">0.35</tspan> grow up</text>`;
+  s+=`<path d="M${gx2+4},${cy+r*0.4} Q${W/2},${cy+r*1.05} ${gx1+2},${cy+r*0.42}" fill="none" stroke="#F0C84F" stroke-width="4" marker-end="url(#ah)"/>`;
+  s+=`<text x="${W/2}" y="${cy+r*1.05+fs+6}" text-anchor="middle" font-size="${fs}" fill="#F3F1FA"><tspan font-weight="700">1.00</tspan> young per adult</text>`;
+  s+=loop(J,'stay juvenile','0.15')+loop(Ad,'adults survive','0.75');
+  s+=node(J,'🌱','juvenile','#7FE3B6')+node(Ad,'🌳','adult','#C9BEF5');
+  cyc.innerHTML=s+'</svg>';
+}
+new ResizeObserver(drawCycle).observe(cyc); drawCycle();
+}
+</script>
+</body>
+</html>
