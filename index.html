@@ -21,7 +21,7 @@ h1{font:400 clamp(36px,5.6vw,62px)/1.02 Bangers,Impact,sans-serif;letter-spacing
 .model a.btn:hover{background:#2b2f55}
 .model .emo{font-size:1.15em}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
-@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.how{position:sticky;top:16px}}
 .card{background:var(--panel);border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);padding:14px}
 .card h2{font:400 21px/1.1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0 0 4px;color:var(--och)}
 .card h2 span{color:var(--mute);font-family:Inter,sans-serif;font-size:13px;letter-spacing:0;margin-left:6px}
@@ -29,15 +29,21 @@ h1{font:400 clamp(36px,5.6vw,62px)/1.02 Bangers,Impact,sans-serif;letter-spacing
 #pb{position:relative;aspect-ratio:16/10}
 #pa>svg,#pb>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 svg text{font-family:Inter,system-ui,sans-serif}
-.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mute);margin:6px 0 14px}
-.key span{display:inline-flex;align-items:center;gap:6px}
+.key{display:grid;gap:5px;font-size:14px;color:var(--mute);margin:8px 0 6px}
+.key>div{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;align-items:center}
+.key>div>:first-child{display:flex;justify-content:center;align-items:center}
+.key b{color:var(--ink)}
 .sw{width:13px;height:13px;border:2px solid var(--edge);display:inline-block}
-.read{margin:10px 0 0;padding:10px 12px;background:#141a36;border:2px solid var(--faint);font-size:15px}
+.read{margin:10px 0 14px;padding:12px 14px;background:#141a36;border:2px solid var(--faint);font-size:15px}
 .read .yr{font:400 19px/1.2 Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--och)}
-.eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:4px}
-.eq b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px}
-.ctl p{margin:0;font-size:14.5px;color:var(--mute);flex:1 1 16em}
+.read .big{margin:4px 0 8px;font-size:16px}
+.read .big b{font-size:19px}
+.sums{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;max-width:430px;font-variant-numeric:tabular-nums}
+.sums div:nth-child(even){text-align:right;font-weight:700;white-space:nowrap}
+.sums .tot{border-top:1.5px solid var(--mute);padding-top:3px}
+.read .why{margin:8px 0 0;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0 4px}
+.hint{text-align:center;font-size:13.5px;color:var(--mute);margin:0 0 16px}
 button{font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;background:var(--och);color:#14131c;border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge);padding:10px 16px;min-height:44px;cursor:pointer}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -65,42 +71,50 @@ summary{cursor:pointer;color:var(--ink)}
     <a class="btn" href="mpm.html">What is an MPM? →</a>
   </div>
 
-  <div class="ctl">
-    <button id="play" type="button">Pause</button>
-    <button id="step" type="button">Next year</button>
-    <p>The simulation moves forward one year every two seconds. Pause it, or step through it one year at a time.</p>
-  </div>
-
   <div class="grid">
     <div class="card">
       <h2>a · Growth rate in each year <span>the shaded year is the one in panel b</span></h2>
       <div id="pa"></div>
       <div class="key">
-        <span><span class="sw" style="background:var(--purd)"></span>vital-rate part</span>
-        <span><span class="sw" style="background:var(--grn)"></span>transient part</span>
-        <span><span class="sw" style="background:var(--sky);height:4px;border:0;width:16px"></span>growth rate λ</span>
-        <span><svg width="18" height="6"><line x1="0" y1="3" x2="18" y2="3" stroke="#B9B4D6" stroke-width="1.5" stroke-dasharray="4 3"/></svg>λ̄, growth rate of the average year</span>
-        <span>☀️ good · ⛅ ordinary · 🌧️ bad year</span>
+        <div><span class="sw" style="background:var(--purd)"></span><span><b>Vital-rate part (environment):</b> how much this year’s survival and reproduction raise or lower λ</span></div>
+        <div><span class="sw" style="background:var(--grn)"></span><span><b>Transient part (structure):</b> how much the mix of juveniles and adults raises or lowers λ</span></div>
+        <div><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="#8CC0F0" stroke-width="3"/><circle cx="13" cy="5" r="3.6" fill="#8CC0F0" stroke="#0d1026" stroke-width="1.3"/></svg><span><b>Growth rate λ</b> in that year</span></div>
+        <div><svg width="26" height="6"><line x1="1" y1="3" x2="25" y2="3" stroke="#B9B4D6" stroke-width="1.5" stroke-dasharray="4 3"/></svg><span><b>λ̄:</b> growth rate in an average year; the bars start from this line</span></div>
+        <div><span style="font-size:13px;white-space:nowrap">☀️⛅🌧️</span><span>good, ordinary or bad year (environment)</span></div>
       </div>
 
-      <h2>b · The shaded year in detail <span>each diagonal line is one value of λ</span></h2>
+      <div class="ctl">
+        <button id="play" type="button">Pause</button>
+        <button id="step" type="button">Next year</button>
+      </div>
+      <p class="hint">One year passes every two seconds. Pause, or step one year at a time.</p>
+
+      <h2>b · The shaded year in detail <span>arrow length = growth rate</span></h2>
       <div id="pb"></div>
+      <div class="key">
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#9A87DA" stroke-width="2.5" stroke-dasharray="5 4"/></svg><span><b>Stable mix:</b> the share of juveniles and adults the population would settle into</span></div>
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#8CC0F0" stroke-width="2.5"/></svg><span><b>Current mix:</b> the share of juveniles and adults it has now</span></div>
+        <div><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#9A87DA" stroke-width="7"/></svg><span><b>Growth rate with the stable mix</b> (environment only)</span></div>
+        <div><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#8CC0F0" stroke-width="7"/></svg><span><b>Actual growth rate,</b> with the current mix</span></div>
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#2BAE7E" stroke-width="3.5" stroke-dasharray="6 4"/></svg><span><b>Transient part:</b> the gap between the two thick arrows</span></div>
+      </div>
       <div class="read" aria-live="polite">
         <div class="yr" id="yr">Year 1</div>
-        <div class="eq" id="eq"></div>
+        <div class="big" id="big"></div>
+        <div class="sums" id="eq"></div>
+        <p class="why" id="why"></p>
       </div>
     </div>
 
     <div class="card how">
       <h2>How to read panel b</h2>
       <ol>
-        <li><b>Thin arrows show structure:</b> the proportion of juveniles (horizontal) and adults (vertical). The proportions add up to 1, so these arrows end on the λ = 1 line. <svg class="g" width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#9A87DA" stroke-width="2.5" stroke-dasharray="5 4"/></svg>is the <b>stable structure</b>, which the population would reach if its vital rates never changed. <svg class="g" width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#8CC0F0" stroke-width="2.5"/></svg>is the <b>current structure</b>, the result of earlier years.</li>
-        <li><b>Thick arrows show next year:</b> the juveniles and adults produced per individual by this year’s vital rates. The diagonal line an arrow reaches is its <b>growth rate λ</b>, so a longer arrow means faster growth.</li>
-        <li><svg class="g" width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#9A87DA" stroke-width="6"/></svg><b>Purple:</b> the growth rate the population would have with the stable structure. Only this year’s vital rates affect it.</li>
-        <li><svg class="g" width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#8CC0F0" stroke-width="6"/></svg><b>Blue:</b> the growth rate the population actually has, with its current structure.</li>
-        <li><svg class="g" width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#2BAE7E" stroke-width="3" stroke-dasharray="6 4"/></svg><b>Green line between the two tips:</b> the difference between blue and purple. This is the transient part, and it appears as the green bar in panel a.</li>
+        <li><b>Every arrow starts at the yellow dot.</b> Going right means more juveniles 🌱; going up means more adults 🌳.</li>
+        <li><b>Thin arrows show who is in the population.</b> Their direction is the mix: pointing low means mostly juveniles, pointing high means mostly adults.</li>
+        <li><b>Thick arrows show next year.</b> They are what this year’s vital rates make from that mix. The further an arrow reaches across the diagonal lines, the faster the population grows. Past the λ = 1 line it grows; short of it, it shrinks.</li>
+        <li><b>Compare the two thick arrows.</b> Purple is the same population with the stable mix; blue is what really happens. The green gap between their tips is the effect of the mix: the transient part.</li>
       </ol>
-      <p class="note">Good and bad years change the vital rates. A bad year also changes the structure, for example by killing many juveniles, and this change still affects the growth rate in the following years. That later effect is the transient part.</p>
+      <p class="note">Why does the mix change? A bad year kills many juveniles, so for a while the population is mostly adults. Its growth in the next few years then differs from an average population, higher or lower, until the mix settles again.</p>
       <details>
         <summary>Model details</summary>
         <p>Each year, one of three annual matrices (good, ordinary or bad year) is drawn at random with equal probability, as in the study’s simulations. The growth rate is split as λ<sub>t</sub> = λ̄ + ΔR + ΔZ + ΔZR. λ̄ is the dominant eigenvalue of the mean matrix (the average of the three), ΔR is the vital-rate part, and ΔZ + ΔZR is the transient part.</p>
@@ -224,11 +238,19 @@ function drawB(st){
 }
 function readout(h,i){
   document.getElementById('yr').textContent=`Year ${i} · ${h.m.icon} ${h.m.name}`;
+  const pct=Math.round(Math.abs(h.lam-1)*100);
+  document.getElementById('big').innerHTML=`Growth rate this year: <b style="color:#8CC0F0">λ = ${h.lam.toFixed(2)}</b>, so the population ${h.lam>=1?'grows':'shrinks'} by ${pct}%.`;
+  const envW=h.m.key==='good'?'Good environment':h.m.key==='bad'?'Bad environment':'Ordinary environment';
   document.getElementById('eq').innerHTML=
-    `<span>λ =</span><b style="color:#F3F1FA">${lbar.toFixed(2)}</b><span>average year</span>`+
-    `<b style="color:#9A87DA">${sg(h.vr)}</b><span>vital rates</span>`+
-    `<b style="color:#7FE3B6">${sg(h.trn)}</b><span>transient</span>`+
-    `<span>=</span><b style="color:#8CC0F0">${h.lam.toFixed(2)}</b>`;
+    `<div>Average year (λ̄)</div><div>${lbar.toFixed(2)}</div>`+
+    `<div style="color:#9A87DA">${envW} (vital-rate part)</div><div style="color:#9A87DA">${sg(h.vr)}</div>`+
+    `<div style="color:#7FE3B6">Population mix (transient part)</div><div style="color:#7FE3B6">${sg(h.trn)}</div>`+
+    `<div class="tot">This year</div><div class="tot" style="color:#8CC0F0">${h.lam.toFixed(2)}</div>`;
+  const e=Math.abs(h.vr)<0.03?0:Math.sign(h.vr), t=Math.abs(h.trn)<0.03?0:Math.sign(h.trn);
+  const envS=e>0?'The environment raised λ':e<0?'The environment lowered λ':'The environment was close to average';
+  const trS=t===0?'the population mix made little difference':t>0?'the population mix raised it':'the population mix lowered it';
+  const joint=(e!==0&&t!==0)?(e===t?(t>0?', and the population mix raised it further':', and the population mix lowered it further'):`, but ${trS}`):`; ${trS}`;
+  document.getElementById('why').textContent=envS+joint+'.';
 }
 function advance(){
   const h=simYear(); hist.push(h); if(hist.length>60)hist.shift(); year++;
