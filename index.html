@@ -46,6 +46,8 @@ svg text{font-family:Inter,system-ui,sans-serif}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button{white-space:nowrap;font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;background:var(--och);color:#14131c;border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge);padding:10px 16px;min-height:44px;cursor:pointer}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+button:disabled{opacity:.55;cursor:default}
+@media(max-width:440px){.ctl{gap:8px;padding:8px}.ctl button{font-size:16px;padding:9px 10px}}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .how ol{margin:8px 0 0;padding-left:1.3em}
 .how li{margin:0 0 10px}
@@ -65,6 +67,7 @@ summary{cursor:pointer;color:var(--ink)}
 <div class="ctl" role="toolbar" aria-label="Simulation controls">
   <button id="play" type="button">Pause</button>
   <button id="step" type="button">Next year</button>
+  <button id="bad3" type="button">🌧️ 3 bad years</button>
 </div>
 <div class="band">
   <h1>Why does a population’s growth rate fluctuate?</h1>
@@ -113,6 +116,7 @@ summary{cursor:pointer;color:var(--ink)}
         <li><b>The longer an arrow, the faster the population grows.</b> The diagonal line an arrow reaches is its growth rate λ. Past the λ = 1 line the population grows; short of it, it shrinks.</li>
         <li><b>Follow the tips: yellow → white → blue.</b> Yellow is an average year. Moving to white adds this year’s vital rates (purple gap). Moving to blue adds the current structure (green gap). Blue is the growth rate the population really has.</li>
       </ol>
+      <p class="note"><b>Try “3 bad years”.</b> It forces three bad years in a row. The first bad year after good years usually hits hard, because the population is full of juveniles and bad years kill juveniles. After that the population is mostly adults, who survive bad years well, so in the second and third bad years the green gap usually turns positive: the structure left by the first bad year now holds λ up.</p>
       <p class="note"><b>Why this matters.</b> Studies that ignore transient dynamics usually calculate the growth rate straight from the matrix (its dominant eigenvalue). That number assumes the population already has the stable structure, like the yellow and white arrows. When the structure is not stable, the real growth rate is the blue arrow, and the green gap is what that shortcut misses.</p>
       <p class="note"><b>Why does the yellow arrow not move?</b> Each year’s vital rates change, and so does each year’s own stable structure. The decomposition measures every year against one fixed reference, the average year (the mean matrix), so the vital-rate part and the transient part add up exactly to λ.</p>
       <details>
@@ -143,8 +147,8 @@ let wb=[Ab[0][1],lbar-Ab[0][0]];{const s=sum(wb);wb=[wb[0]/s,wb[1]/s];}
 let seed=20261214;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 let w=wb.slice();
 const hist=[];
-function simYear(){
-  const m=MATS[Math.floor(rnd()*MATS.length)];
+function simYear(force){
+  const m=force?MATS.find(x=>x.key===force):MATS[Math.floor(rnd()*MATS.length)];
   const out=mul(m.A,w), outS=mul(m.A,wb);
   const lam=sum(out), vr=sum(outS)-lbar, trn=lam-sum(outS);
   const rec={m,w:w.slice(),out,outS,lam,vr,trn};
@@ -241,7 +245,7 @@ function drawB(st){
   pb.innerHTML=s+'</svg>';
 }
 function readout(h,i){
-  document.getElementById('yr').textContent=`Year ${i} · ${h.m.icon} ${h.m.name}`;
+  document.getElementById('yr').textContent=`Year ${i} · ${h.m.icon} ${h.m.name}`+(h.streak?` (${h.streak} of 3 in a row)`:'');
   document.getElementById('big').innerHTML=`Growth rate this year: <b style="color:#8CC0F0">λ = ${h.lam.toFixed(2)}</b>`;
   const envW=h.m.key==='good'?'Good environment':h.m.key==='bad'?'Bad environment':'Ordinary environment';
   document.getElementById('eq').innerHTML=
@@ -255,9 +259,11 @@ function readout(h,i){
   const joint=(e!==0&&t!==0)?(e===t?(t>0?', and the population structure raised it further':', and the population structure lowered it further'):`, but ${trS}`):`; ${trS}`;
   document.getElementById('why').textContent=envS+joint+'.';
 }
+let streak=0;      // bad years still to force, set by the 3 bad years button
 function advance(){
   if(year>=MAXY){hist.length=0;burnIn();for(let k=0;k<13;k++)hist.push(simYear());year=hist.length;}
-  const h=simYear(); hist.push(h); if(hist.length>60)hist.shift(); year++;
+  const forced=streak>0, h=simYear(forced?'bad':null); if(forced){h.streak=4-streak;streak--;}
+  hist.push(h); if(hist.length>60)hist.shift(); year++;
   from=shown?{...shown}:stateOf(h); to=stateOf(h); t0=performance.now();
   readout(h,year); drawA();
 }
@@ -274,7 +280,14 @@ let playing=!reduce, timer=setInterval(()=>{if(playing)advance();},2200);
 const pbtn=document.getElementById('play');
 pbtn.textContent=playing?'Pause':'Play';
 pbtn.onclick=()=>{playing=!playing;pbtn.textContent=playing?'Pause':'Play';};
-document.getElementById('step').onclick=()=>{playing=false;pbtn.textContent='Play';advance();};
+document.getElementById('step').onclick=()=>{if(streak>0)return;playing=false;pbtn.textContent='Play';advance();};
+const bbtn=document.getElementById('bad3');
+bbtn.onclick=()=>{
+  if(streak>0)return;
+  playing=false;pbtn.textContent='Play';streak=3;bbtn.disabled=true;
+  advance();
+  const run=setInterval(()=>{if(streak>0)advance();if(streak===0){clearInterval(run);bbtn.disabled=false;}},2000);
+};
 const last=hist[hist.length-1]; shown=stateOf(last); readout(last,year);
 const ro=new ResizeObserver(()=>{drawA();drawB(shown);});ro.observe(pa);ro.observe(pb);
 drawA();drawB(shown);requestAnimationFrame(frame);
