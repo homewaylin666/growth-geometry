@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Growth Rate Geometry</title>
-<meta name="description" content="An animated explainer of why a population's growth rate fluctuates, built on a two-stage matrix population model. Panel a shows each year's growth rate split into a vital-rate part and a transient part; panel b shows the same year as arrows in a juveniles-versus-adults plane, where arrow length is the growth rate.">
+<meta name="description" content="An animated explainer of why a population's growth rate fluctuates, built on a matrix population model with two life stages. Panel a shows each year's growth rate split into a vital-rate part and a transient part; panel b shows the same year as arrows in a juveniles-versus-adults plane, where arrow length is the growth rate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -71,7 +71,7 @@ summary{cursor:pointer;color:var(--ink)}
   <p class="lead">A population’s growth rate (λ) in a given year depends on <b>that year’s vital rates</b> (survival, growth, reproduction) and on <b>its structure</b>: how many juveniles and adults it has. The structure is shaped by what happened in earlier years.</p>
 
   <div class="model">
-    <p>The example below is a <b>matrix population model (MPM)</b> of a population with only two stages, chosen to make it easy to visualise: juveniles (<span class="emo">🌱</span> seedlings or small <span class="emo">🐟</span>) and adults (<span class="emo">🌳</span> trees or big <span style="font-size:1.5em">🐟</span>).</p>
+    <p>The example below is a <b>matrix population model (MPM)</b> of a population with only two life stages, chosen to make it easy to visualise: juveniles (<span class="emo">🌱</span> seedlings or small <span class="emo">🐟</span>) and adults (<span class="emo">🌳</span> trees or big <span style="font-size:1.5em">🐟</span>).</p>
     <a class="btn" href="mpm.html">What is an MPM? →</a>
   </div>
 
@@ -83,18 +83,19 @@ summary{cursor:pointer;color:var(--ink)}
         <div><span class="sw" style="background:var(--purd);width:26px;height:26px"></span><span><b>Vital-rate part (environment):</b> how far this year’s vital rates move λ away from λ̄</span></div>
         <div><span class="sw" style="background:var(--grn);width:26px;height:26px"></span><span><b>Transient part (structure):</b> how far the current population structure moves λ away from λ̄</span></div>
         <div><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="#8CC0F0" stroke-width="3"/><circle cx="13" cy="5" r="3.6" fill="#8CC0F0" stroke="#0d1026" stroke-width="1.3"/></svg><span><b>Growth rate λ</b> in that year</span></div>
-        <div><svg width="26" height="6"><line x1="1" y1="3" x2="25" y2="3" stroke="#B9B4D6" stroke-width="1.5" stroke-dasharray="4 3"/></svg><span><b>λ̄:</b> growth rate in an average year; the bars start from this line</span></div>
+        <div><svg width="26" height="6"><line x1="1" y1="3" x2="25" y2="3" stroke="#F0C84F" stroke-width="2" stroke-dasharray="5 3"/></svg><span><b>λ̄:</b> growth rate in an average year; the bars start from this line</span></div>
         <div><span style="font-size:13px;white-space:nowrap">☀️⛅🌧️</span><span>good, ordinary or bad year (environment)</span></div>
       </div>
 
       <h2>b · The shaded year in detail <span>arrow length = growth rate</span></h2>
       <div id="pb"></div>
       <div class="key">
-        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#9A87DA" stroke-width="2.5" stroke-dasharray="5 4"/></svg><span><b>Stable structure of the average year:</b> the reference structure; it stays fixed (see note below)</span></div>
-        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#8CC0F0" stroke-width="2.5"/></svg><span><b>Current structure:</b> the population’s structure this year</span></div>
-        <div><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#9A87DA" stroke-width="7"/></svg><span><b>Growth rate with the stable structure:</b> only this year’s vital rates act</span></div>
-        <div><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#8CC0F0" stroke-width="7"/></svg><span><b>Actual growth rate:</b> with the current structure</span></div>
-        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#2BAE7E" stroke-width="3.5" stroke-dasharray="6 4"/></svg><span><b>Transient part:</b> the gap between the two thick arrows</span></div>
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#F0C84F" stroke-width="3" stroke-dasharray="6 4"/></svg><span><b>Average year:</b> points along the stable structure; its length is the average growth rate λ̄</span></div>
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#8CC0F0" stroke-width="2.5"/></svg><span><b>Current structure</b> of the population this year</span></div>
+        <div><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#FFFFFF" stroke-width="7"/></svg><span><b>Growth rate with the stable structure:</b> this year’s vital rates only</span></div>
+        <div><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#8CC0F0" stroke-width="7"/></svg><span><b>Actual growth rate:</b> this year’s vital rates and the current structure</span></div>
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#9A87DA" stroke-width="3.5" stroke-dasharray="6 4"/></svg><span><b>Vital-rate part:</b> the gap from the yellow tip to the white tip</span></div>
+        <div><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#2BAE7E" stroke-width="3.5" stroke-dasharray="6 4"/></svg><span><b>Transient part:</b> the gap from the white tip to the blue tip</span></div>
       </div>
       <div class="read" aria-live="polite">
         <div class="yr" id="yr">Year 1</div>
@@ -108,12 +109,12 @@ summary{cursor:pointer;color:var(--ink)}
       <h2>How to read panel b</h2>
       <ol>
         <li><b>Every arrow starts at the yellow dot.</b> Going right means more juveniles 🌱; going up means more adults 🌳.</li>
-        <li><b>Thin arrows show population structure</b>, the proportion of juveniles and adults. An arrow pointing low means mostly juveniles; pointing high means mostly adults.</li>
-        <li><b>Thick arrows show next year.</b> They are what this year’s vital rates produce from each structure. The further an arrow reaches across the diagonal lines, the faster the population grows. Past the λ = 1 line it grows; short of it, it shrinks.</li>
-        <li><b>Compare the two thick arrows.</b> Purple is the same population with the stable structure; blue is what really happens. The green gap between their tips is the effect of structure: the transient part.</li>
+        <li><b>The thin blue arrow is the population structure</b>, the proportion of juveniles and adults. Pointing low means mostly juveniles; pointing high means mostly adults.</li>
+        <li><b>The longer an arrow, the faster the population grows.</b> The diagonal line an arrow reaches is its growth rate λ. Past the λ = 1 line the population grows; short of it, it shrinks.</li>
+        <li><b>Follow the tips: yellow → white → blue.</b> Yellow is an average year. Moving to white adds this year’s vital rates (purple gap). Moving to blue adds the current structure (green gap). Blue is the growth rate the population really has.</li>
       </ol>
-      <p class="note"><b>Why does the stable structure not move?</b> Each year’s vital rates do change, and each year has its own stable structure. The decomposition, however, measures every year against one fixed reference: the stable structure of the average year (the mean matrix). Keeping the reference fixed is what lets λ be split into a vital-rate part and a transient part that add up exactly.</p>
-      <p class="note">A bad year kills many juveniles, so for a while the population is mostly adults. Its structure stays away from the stable structure for several years, and this keeps raising or lowering λ until the structure settles again.</p>
+      <p class="note"><b>Why this matters.</b> Studies that ignore transient dynamics usually calculate the growth rate straight from the matrix (its dominant eigenvalue). That number assumes the population already has the stable structure, like the yellow and white arrows. When the structure is not stable, the real growth rate is the blue arrow, and the green gap is what that shortcut misses.</p>
+      <p class="note"><b>Why does the yellow arrow not move?</b> Each year’s vital rates change, and so does each year’s own stable structure. The decomposition measures every year against one fixed reference, the average year (the mean matrix), so the vital-rate part and the transient part add up exactly to λ.</p>
       <details>
         <summary>Model details</summary>
         <p>Each year, one of three annual matrices (good, ordinary or bad year) is drawn at random with equal probability, as in the study’s simulations. The growth rate is split as λ<sub>t</sub> = λ̄ + ΔR + ΔZ + ΔZR. λ̄ is the dominant eigenvalue of the mean matrix (the average of the three), ΔR is the vital-rate part, and ΔZ + ΔZR is the transient part.</p>
@@ -127,8 +128,8 @@ summary{cursor:pointer;color:var(--ink)}
 {
 const MATS=[
   {key:'good',icon:'☀️',name:'good year',A:[[0.10,2.20],[0.40,0.70]]},
-  {key:'ordinary',icon:'⛅',name:'ordinary year',A:[[0.15,1.00],[0.35,0.75]]},
-  {key:'bad',icon:'🌧️',name:'bad year',A:[[0.05,0.10],[0.10,0.80]]}
+  {key:'ordinary',icon:'⛅',name:'ordinary year',A:[[0.15,1.00],[0.30,0.75]]},
+  {key:'bad',icon:'🌧️',name:'bad year',A:[[0.05,0.20],[0.10,0.80]]}
 ];
 const mul=(A,w)=>[A[0][0]*w[0]+A[0][1]*w[1],A[1][0]*w[0]+A[1][1]*w[1]];
 const sum=v=>v[0]+v[1];
@@ -150,7 +151,9 @@ function simYear(){
   w=[out[0]/lam,out[1]/lam];
   return rec;
 }
-for(let i=0;i<40;i++)simYear();          // burn-in, not shown
+const MAXY=1000;
+function burnIn(){w=wb.slice();for(let i=0;i<40;i++)simYear();}   // burn-in, not shown
+burnIn();
 for(let i=0;i<14;i++)hist.push(simYear());
 let year=hist.length;
 
@@ -168,7 +171,7 @@ function drawA(){
   const yb=Y(lbar);
   let s=`<svg viewBox="0 0 ${W} ${H}" aria-label="Growth rate split into vital-rate and transient parts for recent years">`;
   [0.5,1,1.5,2,2.5].forEach(v=>{s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3160" stroke-width="1"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#8f8ab3">${v}</text>`;});
-  s+=`<line x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}" stroke="#B9B4D6" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}" stroke="#F0C84F" stroke-width="1.8" stroke-dasharray="6 4"/>`;
   const cur=show.length-1, cx=ml+cur*bw;
   s+=`<rect x="${cx+1}" y="2" width="${bw-2}" height="${H-4}" fill="#F0C84F" fill-opacity=".16" stroke="#F0C84F" stroke-opacity=".7"/>`;
   const pts=[];
@@ -202,9 +205,9 @@ function drawB(st){
   const P=v=>[ox+v[0]*S,oy-v[1]*S];
   const aw=small?6:8, tw_=small?2.5:3;
   let s=`<svg viewBox="0 0 ${W} ${H}" aria-label="Structure and growth-rate arrows for the current year"><defs>
-  <marker id="mP" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#9A87DA"/></marker>
+  <marker id="mY" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#F0C84F"/></marker>
   <marker id="mB" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#8CC0F0"/></marker>
-  <marker id="mPt" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#9A87DA"/></marker>
+  <marker id="mWt" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#FFFFFF"/></marker>
   <marker id="mBt" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#8CC0F0"/></marker>
   <clipPath id="plot"><rect x="${ox}" y="${oy-ph}" width="${pw}" height="${ph}"/></clipPath></defs>`;
   s+=`<rect x="${ox}" y="${oy-ph}" width="${pw}" height="${ph}" fill="#182040"/>`;
@@ -227,11 +230,13 @@ function drawB(st){
   s+=`<text x="${l1[0]+5}" y="${l1[1]}" font-size="${fs}" fill="#B9B4D6" transform="rotate(-45 ${l1[0]+5} ${l1[1]})">λ = 1</text>`;
   const O=[ox,oy], tP=P(st.outS), tB=P(st.out);
   s+=`<g clip-path="url(#plot)">`;
-  const thP=arrow(O,tP,'#9A87DA',aw,null,'mPt'), thB=arrow(O,tB,'#8CC0F0',aw,null,'mBt');
-  s+=(sum(st.outS)>sum(st.out))?thP+thB:thB+thP;   // longer arrow underneath
-  s+=arrow(O,P(wb),'#9A87DA',tw_,'7 5','mP');
+  const tY=P([lbar*wb[0],lbar*wb[1]]);   // average year: stable structure, length λ̄
+  const thW=arrow(O,tP,'#FFFFFF',aw,null,'mWt'), thB=arrow(O,tB,'#8CC0F0',aw,null,'mBt');
+  s+=(sum(st.outS)>sum(st.out))?thW+thB:thB+thW;   // longer arrow underneath
   s+=arrow(O,P(st.w),'#8CC0F0',tw_,null,'mB');
-  s+=`<line x1="${tP[0]}" y1="${tP[1]}" x2="${tB[0]}" y2="${tB[1]}" stroke="#2BAE7E" stroke-width="${small?4:5}" stroke-dasharray="8 5" stroke-linecap="round"/>`;
+  s+=arrow(O,tY,'#F0C84F',tw_+0.5,'7 5','mY');
+  const gap=(a,b,c)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${small?4:5}" stroke-dasharray="8 5" stroke-linecap="round"/>`;
+  s+=gap(tY,tP,'#9A87DA')+gap(tP,tB,'#2BAE7E');
   s+=`</g><circle cx="${ox}" cy="${oy}" r="6" fill="#F0C84F" stroke="#0d1026" stroke-width="2"/>`;
   pb.innerHTML=s+'</svg>';
 }
@@ -240,7 +245,7 @@ function readout(h,i){
   document.getElementById('big').innerHTML=`Growth rate this year: <b style="color:#8CC0F0">λ = ${h.lam.toFixed(2)}</b>`;
   const envW=h.m.key==='good'?'Good environment':h.m.key==='bad'?'Bad environment':'Ordinary environment';
   document.getElementById('eq').innerHTML=
-    `<div>Average year (λ̄)</div><div>${lbar.toFixed(2)}</div>`+
+    `<div style="color:#F0C84F">Average year (λ̄)</div><div style="color:#F0C84F">${lbar.toFixed(2)}</div>`+
     `<div style="color:#9A87DA">${envW} (vital-rate part)</div><div style="color:#9A87DA">${sg(h.vr)}</div>`+
     `<div style="color:#7FE3B6">Population structure (transient part)</div><div style="color:#7FE3B6">${sg(h.trn)}</div>`+
     `<div class="tot">This year</div><div class="tot" style="color:#8CC0F0">${h.lam.toFixed(2)}</div>`;
@@ -251,6 +256,7 @@ function readout(h,i){
   document.getElementById('why').textContent=envS+joint+'.';
 }
 function advance(){
+  if(year>=MAXY){hist.length=0;burnIn();for(let k=0;k<13;k++)hist.push(simYear());year=hist.length;}
   const h=simYear(); hist.push(h); if(hist.length>60)hist.shift(); year++;
   from=shown?{...shown}:stateOf(h); to=stateOf(h); t0=performance.now();
   readout(h,year); drawA();

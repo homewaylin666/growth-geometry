@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What Is an MPM</title>
-<meta name="description" content="A short illustrated introduction to a two-stage matrix population model: sort individuals into juveniles and adults, draw the yearly life cycle, write its numbers as a matrix, and step the population forward one year at a time.">
+<meta name="description" content="A short illustrated introduction to a matrix population model with two life stages: sort individuals into juveniles and adults, draw the yearly life cycle, write its numbers as a matrix, and step the population forward one year at a time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,8 +61,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
   <div class="steps">
     <div class="card">
-      <h2>1 · Sort individuals into stages</h2>
-      <p>This example uses two stages. Real MPMs often have more, such as seeds, seedlings, and small and large adults.</p>
+      <h2>1 · Sort individuals into life stages</h2>
+      <p>This example uses two life stages. Real MPMs often have more, such as seeds, seedlings, and small and large adults.</p>
       <div class="stages">
         <div class="stage"><div class="em">🌱 <span>🐟</span></div><b>Juveniles</b><span>seedlings, small fish</span></div>
         <div class="stage"><div class="em">🌳 <span class="big">🐟</span></div><b>Adults</b><span>trees, big fish</span></div>
@@ -81,13 +81,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <div class="matrix">
         <div></div><div class="h">from juveniles</div><div class="h">from adults</div>
         <div class="r">to juveniles</div><div class="c s">0.15<small>stay juvenile</small></div><div class="c f">1.00<small>young per adult</small></div>
-        <div class="r">to adults</div><div class="c s">0.35<small>grow up</small></div><div class="c s">0.75<small>adults survive</small></div>
+        <div class="r">to adults</div><div class="c s">0.30<small>grow up</small></div><div class="c s">0.75<small>adults survive</small></div>
       </div>
     </div>
 
     <div class="card">
       <h2>4 · Multiply to get next year</h2>
-      <p>Next year’s juveniles = 0.15 × juveniles + 1.00 × adults.<br>Next year’s adults = 0.35 × juveniles + 0.75 × adults.<br>The <b>growth rate λ</b> is next year’s total divided by this year’s total.</p>
+      <p>Next year’s juveniles = 0.15 × juveniles + 1.00 × adults.<br>Next year’s adults = 0.30 × juveniles + 0.75 × adults.<br>The <b>growth rate λ</b> is next year’s total divided by this year’s total.</p>
       <div class="sim">
         <div>
           <div class="bars">
@@ -112,7 +112,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <script>
 {
-const A=[[0.15,1.00],[0.35,0.75]];
+const A=[[0.15,1.00],[0.30,0.75]];
 const START=[10,40];
 let n=START.slice(), t=0, lastLam=null;
 const $=id=>document.getElementById(id);
@@ -144,7 +144,7 @@ function drawCycle(){
   let s=`<svg viewBox="0 0 ${W} ${H}" aria-label="Life cycle: juveniles stay or grow up, adults survive and produce young"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#F3F1FA"/></marker></defs>`;
   const gx1=J[0]+r,gx2=Ad[0]-r;
   s+=`<path d="M${gx1-4},${cy-r*0.4} Q${W/2},${cy-r*1.05} ${gx2-2},${cy-r*0.42}" fill="none" stroke="#C4EAD1" stroke-width="4" marker-end="url(#ah)"/>`;
-  s+=`<text x="${W/2}" y="${cy-r*0.9}" text-anchor="middle" font-size="${fs}" fill="#F3F1FA"><tspan font-weight="700">0.35</tspan> grow up</text>`;
+  s+=`<text x="${W/2}" y="${cy-r*0.9}" text-anchor="middle" font-size="${fs}" fill="#F3F1FA"><tspan font-weight="700">0.30</tspan> grow up</text>`;
   s+=`<path d="M${gx2+4},${cy+r*0.4} Q${W/2},${cy+r*1.05} ${gx1+2},${cy+r*0.42}" fill="none" stroke="#F0C84F" stroke-width="4" marker-end="url(#ah)"/>`;
   s+=`<text x="${W/2}" y="${cy+r*1.05+fs+6}" text-anchor="middle" font-size="${fs}" fill="#F3F1FA"><tspan font-weight="700">1.00</tspan> young per adult</text>`;
   s+=loop(J,'stay juvenile','0.15')+loop(Ad,'adults survive','0.75');
